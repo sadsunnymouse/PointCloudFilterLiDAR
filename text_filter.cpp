@@ -1,20 +1,18 @@
-#include <iostream> 
+#include <iostream>
 #include <string>
 #include <fstream>
 #include <sstream>
 #include <vector>
 using namespace std;
 
-bool isValid(const string&, int);
+bool isValid(const string &, int);
 
-
-
-int main(int argc,char* argv[])
+int main(int argc, char *argv[])
 {
 
     if (argc != 3)
     {
-        cerr << "Неправильно указаны аргументы при запуске\nИспользуйте образец ./text_filter <входной_файл> <выходной_файл>" <<endl;
+        cerr << "Неправильно указаны аргументы при запуске\nИспользуйте образец <путь к исполняемому файлу> <путь к входному_файлу> <путь к выходному_файлу>" << endl;
         return 1;
     }
     string inputPath = argv[1];
@@ -23,7 +21,7 @@ int main(int argc,char* argv[])
     ifstream in(inputPath);
     if (!in.is_open())
     {
-        cerr<<"Ошибка при открытии файла"<<endl;
+        cerr << "Ошибка при открытии файла" << endl;
         return 1;
     }
 
@@ -34,21 +32,21 @@ int main(int argc,char* argv[])
     int targetPosition{};
     bool targetFlag{};
 
-    vector<string> validLines {};
+    vector<string> validLines{};
 
-    if(getline(in,header))
+    if (getline(in, header))
     {
         int counter{};
         stringstream ss(header);
         string str;
 
-        while(getline(ss,str,','))
+        while (getline(ss, str, ','))
         {
-            if (str ==targetColumn)
+            if (str == targetColumn)
             {
                 targetPosition = counter;
                 targetFlag = true;
-                break; 
+                break;
             }
             ++counter;
         }
@@ -56,51 +54,47 @@ int main(int argc,char* argv[])
 
     if (!targetFlag)
     {
-        cerr<<"Искомого столбца нет в заголовке файла"<<endl;
+        cerr << "Искомого столбца нет в заголовке файла" << endl;
         return 1;
-
     }
 
-    while(getline(in,line))
+    while (getline(in, line))
     {
         if (line.empty())
         {
             continue;
         }
-        if(isValid(line,targetPosition))
+        if (isValid(line, targetPosition))
         {
             validLines.push_back(line);
         }
     }
 
-
     ofstream out(outputPath);
-    if(out.is_open())
+    if (out.is_open())
     {
-        out << header<<endl;
-        for(int i{};i<validLines.size();++i)
+        out << header << endl;
+        for (int i{}; i < validLines.size(); ++i)
         {
-            out << validLines[i]<<endl;
+            out << validLines[i] << endl;
         }
     }
 
     in.close();
     out.close();
-    
-    
 }
 
-bool isValid(const string& line, int targetPosition)
+bool isValid(const string &line, int targetPosition)
 {
     stringstream ss(line);
     string str;
 
     int counter{};
-    while(getline(ss,str,','))
+    while (getline(ss, str, ','))
     {
-        if (counter ==targetPosition)
+        if (counter == targetPosition)
         {
-            if(stod(str) <0)
+            if (stod(str) < 0)
             {
                 return false;
             }
@@ -108,5 +102,4 @@ bool isValid(const string& line, int targetPosition)
         ++counter;
     }
     return true;
-
 }
