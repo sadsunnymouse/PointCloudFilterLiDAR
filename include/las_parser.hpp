@@ -6,7 +6,7 @@
 #include <vector>
 #include <cstddef>
 
-#include <las_types.h>
+#include "las_types.hpp"
 std::string readFixedString(const char *data, std::size_t max_len);
 
 class LasParser
@@ -17,12 +17,16 @@ public:
 
     const LasHeader &header() const;
     const std::string &lastError() const;
-    bool readAllPoints(std::vector<Point3D> &out_points);
+    uint32_t pointRead() const;
+
+    std::size_t readNextChunk(std::vector<Point3D> &out_batch, std::size_t max_points);
 
 private:
     std::ifstream file_;
     LasHeader header_{};
     std::string last_error_;
+    uint32_t points_read_ = 0;
+    std::vector<char> raw_buffer_;
 };
 
 #endif
